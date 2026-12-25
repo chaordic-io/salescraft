@@ -1,3 +1,4 @@
 # The real settings, with passwords: never committed (deploy/.env.example lists the names).
 /.env
 /try.env
+/preview.env

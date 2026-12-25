@@ -38,10 +38,14 @@ provider's module). Image from GHCR. Secrets (names only): `DATABASE_URL`, `SMTP
 The rig container publishes only port 8081 to the host, so a container publishing 8081 itself collides
 with it. To show the app: `make image`; start `deploy/compose.yml` as Compose project `crm-local` (env file
 with CRM_IMAGE=crm:dev, CRM_SINGLE_WORKSPACE=demo, CRM_PUBLIC_URL=http://localhost:8081, an external
-network `crm-local-edge`, random passwords and session key) without publishing ports; forward with
+network `crm-local-edge`, random passwords and session key; it is `deploy/preview.env`, git-ignored, mode 600: keep it, since the
+`crm-local` database volume only opens with its passwords) without publishing ports; forward with
 `socat TCP-LISTEN:8081,fork,reuseaddr,bind=0.0.0.0 TCP:<crmd container IP>:8080`; then
 `docker exec crm-local-crmd-1 /crmd admin create-workspace ...` prints the owner's link. Emails (invites,
 resets) go to `docker logs crm-local-crmd-1` (no SMTP). Stop: kill socat, `compose -p crm-local down -v`.
+After a restart of the machine: `scripts/compose.sh -p crm-local --env-file deploy/preview.env -f
+deploy/compose.yml up -d`, then socat to the crmd container's new IP (`docker inspect crm-local-crmd-1`).
+Wille's account and data on the preview are theirs: never reset or seed it without asking.
 
 To show the app with data in it, run `make demo` once the preview runs: it creates the workspace `demo`
 (the one CRM_SINGLE_WORKSPACE names) with the owner `owner@demo.example` unless it exists, printing the
